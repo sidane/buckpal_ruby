@@ -1,7 +1,7 @@
 require_relative "../../../application/port/in/send_money_data"
 require_relative "../../../application/domain/service/send_money_service"
-# require "../../../adapter/out/persistence/load_account_port"
-# require "../../../adapter/out/persistence/update_account_state_port"
+require_relative "../../../adapter/out/persistence/account_persistence_adapter"
+# require "../../../adapter/out/persistence/"
 
 module Adapter
   module In
@@ -14,8 +14,7 @@ module Adapter
             amount:
           )
           Application::Domain::Service::SendMoneyService.new(
-            load_account_port: nil,
-            update_account_state_port: nil
+            account_repo: Adapter::Out::Persistence::AccountPersistenceAdapter
           ).send_money(command)
         end
       end

@@ -1,15 +1,30 @@
+require_relative "activity"
+require "byebug"
+
 module Application
   module Domain
     module Model
       class Account
-        def initialize(id:, baseline_balance:, activity_window:, clock: -> { Time.now })
+        class InsufficientFundsError < StandardError; end
+
+        attr_reader :id, :activities, :clock
+
+        def initialize(id:, activities:, clock: -> { Time.now })
           @id = id
-          @baseline_balance = baseline_balance
-          @activity_window = activity_window
+          @activities = activities
+          @clock = clock
         end
 
-        def calculate_balance
-          baseline_balance + activity_window.calculate_net_balance(id)
+        def balance
+          activities.reduce(0) do |sum, activity|
+            if activity.target_account_id == id
+              sum + activity.amount
+            elsif activity.source_account_id == id
+              sum - activity.amount
+            else
+              sum
+            end
+          end
         end
 
         def deposit(amount:, source_account_id:)
@@ -21,13 +36,20 @@ module Application
             timestamp: clock.call
           )
 
-          activity_window.add_activity(deposit)
+          add_activity(deposit)
           true
         end
 
         def withdraw(amount:, target_account_id:)
           unless can_withdraw?(amount)
-            return false
+            raise(
+              InsufficientFundsError,
+              <<-ERROR
+                Insufficient funds for withdrawal.
+                Available balance: #{balance},
+                Requested amount: #{amount}"
+              ERROR
+            )
           end
 
           withdrawal = Activity.new(
@@ -38,16 +60,18 @@ module Application
             timestamp: clock.call
           )
 
-          activity_window.add_activity(withdrawal)
+          add_activity(withdrawal)
           true
         end
 
         private
 
-        attr_reader :id, :baseline_balance, :activity_window
+        def add_activity(activity)
+          activities << activity
+        end
 
         def can_withdraw?(amount)
-          calculate_balance >= amount
+          balance >= amount
         end
       end
     end

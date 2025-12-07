@@ -1,7 +1,7 @@
 module Application
   module Port
     module In
-      SendMoneyCommand = Data.define(:source_account_id, :target_account_id, :amount) do
+      SendMoneyData = Data.define(:source_account_id, :target_account_id, :amount) do
         def initialize(source_account_id:, target_account_id:, amount:)
           super
           validate_source_account_id_is_present!

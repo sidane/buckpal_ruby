@@ -2,6 +2,7 @@
 
 require "bundler/setup"
 require "rspec"
+require_relative "../app"
 
 ROOT_PATH = File.expand_path("..", __dir__)
 

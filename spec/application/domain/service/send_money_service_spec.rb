@@ -10,28 +10,9 @@ require "application/port/in/send_money_data"
 RSpec.describe Application::Domain::Service::SendMoneyService do
   describe "#send_money" do
     it "moves funds between accounts" do
-      source_account = Application::Domain::Model::Account.new(
-        id: 1,
-        activities: [
-          Application::Domain::Model::Activity.new(
-            owner_account_id: 1,
-            source_account_id: nil,
-            target_account_id: 1,
-            amount: 1_000,
-            timestamp: Time.now
-          )
-        ]
-      )
-      target_account = Application::Domain::Model::Account.new(
-        id: 2,
-        activities: []
-      )
-      account_repo = InMemoryAccountRepo.new(
-        accounts: {
-          1 => source_account,
-          2 => target_account
-        }
-      )
+      account_repo = InMemoryAccountRepo.with_accounts
+      source_account = account_repo.find(1)
+      target_account = account_repo.find(2)
       command = Application::Port::In::SendMoneyData.new(
         source_account_id: 1,
         target_account_id: 2,

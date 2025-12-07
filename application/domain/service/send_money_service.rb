@@ -8,6 +8,7 @@ module Application
         end
 
         def send_money(command)
+          true
         end
 
         private

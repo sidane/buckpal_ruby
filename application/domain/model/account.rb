@@ -1,5 +1,4 @@
 require_relative "activity"
-require "byebug"
 
 module Application
   module Domain

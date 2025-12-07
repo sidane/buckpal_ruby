@@ -7,24 +7,6 @@ require "application/domain/model/account"
 require "application/domain/model/activity"
 require "application/port/in/send_money_data"
 
-class InMemoryAccountRepo
-  def initialize(accounts:)
-    @accounts = accounts
-  end
-
-  def find(account_id)
-    accounts.fetch(account_id)
-  end
-
-  def update_activities(account)
-    accounts[account.id] = account
-  end
-
-  private
-
-  attr_reader :accounts
-end
-
 RSpec.describe Application::Domain::Service::SendMoneyService do
   describe "#send_money" do
     it "moves funds between accounts" do
